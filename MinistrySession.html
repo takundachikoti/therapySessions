@@ -1,0 +1,414 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ministry Dashboard | Online Therapy Session</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" />
+<style>
+  @keyframes fadeSlideIn {
+    0% {opacity: 0; transform: translateY(30px);}
+    100% {opacity: 1; transform: translateY(0);}
+  }
+  body {
+    background-color: #e7f0f7;
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    min-height: 100vh;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  #initializerScreen {
+    position: fixed;
+    top:0; left:0; right:0; bottom:0;
+    background: linear-gradient(120deg,#007bff,#3399ff,#66ccff);
+    color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 1rem 2rem;
+    z-index: 11000;
+    font-weight: 700;
+    animation: fadeSlideIn 1.5s ease forwards;
+  }
+  #initializerScreen h1 {
+    font-size: 3.3rem;
+    margin-bottom: 2rem;
+    text-shadow: 0 3px 8px rgba(0,0,50,0.5);
+  }
+  .init-message {
+    font-size: 1.7rem;
+    width: 100%;
+    max-width: 500px;
+    margin: 12px 0;
+    opacity: 0;
+    padding: 12px 20px;
+    border-radius: 20px;
+    background: rgba(255 255 255 / 0.15);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    animation: fadeSlideIn 1.4s forwards;
+    user-select: none;
+  }
+  #dashboard {
+    display: none;
+    padding: 2rem 1rem 3rem;
+    max-width: 1300px;
+   margin-left: auto;margin-right:auto;   margin-top:150px;margin-bottom:200px;
+    flex-grow: 1;
+  }
+  .fade-in {
+    animation: fadeSlideIn 1s ease forwards;
+  }
+  #topBar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding: 0 0.5rem;
+  }
+  #appTitle {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-size: 2.6rem;
+    font-weight: 900;
+    color: #0056b3;
+    text-shadow: 1px 1px 3px rgba(0,0,0,0.15);
+  }
+  #terminateBtn {
+    background-color: #dc3545;
+    border: none;
+    font-weight: 700;
+    letter-spacing: 0.07rem;
+    padding: 0.55rem 1.4rem;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    color: white;
+    transition: background-color 0.4s ease;
+    box-shadow: 0 5px 12px rgb(220 53 69 / 0.6);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+  #terminateBtn:hover {
+    background-color: #b02a37;
+  }
+  .card {
+    border-radius: 1.2rem;
+    box-shadow: 0 6px 18px rgb(0 102 204 / 0.2);
+    color: #154360;
+  }
+  .card-header {
+    border-radius: 1.2rem 1.2rem 0 0;
+    font-weight: 700;
+    font-size: 1.25rem;
+    color: #004085;
+    background: linear-gradient(90deg, #007bff, #3399ff);
+    box-shadow: inset 0 -3px 10px rgb(0 0 0 / 0.15);
+  }
+  #motivationalQuote {
+    font-style: italic;
+    font-size: 1.3rem;
+    color: #064273;
+    margin-top: 0.75rem;
+    user-select: none;
+    min-height: 3.5rem;
+  }
+  #videoStream .card-body {
+    text-align: center;
+  }
+  #localVideo {
+    width: 100%;
+    max-height: 360px;
+    border-radius: 1.2rem;
+    border: 3px solid #3399ff;
+    background: #007bff;
+    box-shadow: 0 0 25px rgba(51,153,255,0.6);
+  }
+  #toggleVideoBtn {
+    background-color: #0056b3;
+    border: none;
+    color: white;
+    font-weight: 800;
+    padding: 0.6rem 1.4rem;
+    border-radius: 0.75rem;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    box-shadow: 0 4px 14px rgb(0 86 179 / 0.7);
+  }
+  #toggleVideoBtn:hover {
+    background-color: #003d80;
+  }
+  #chatArea {
+    height: 360px;
+    overflow-y: auto;
+    background: white;
+    border-radius: 14px;
+    padding: 18px;
+    border: 1.8px solid #a3c9ff;
+    font-family: 'Arial Black', Arial, sans-serif;
+  }
+  .message {
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    line-height: 1.4;
+  }
+  .message .text {
+    max-width: 72%;
+    padding: 14px 20px;
+    border-radius: 18px;
+    font-size: 1rem;
+  }
+  .fromMinistry { background-color: #cce5ff; align-self: flex-start; color: #084298;}
+  .fromClient { background-color: #ffe5e1; align-self: flex-end; color: #a12f26;}
+  #sendMsgBtn {
+    background-color: #0056b3;
+    color: white;
+    border: none;
+    padding: 10px 22px;
+    font-weight: 700;
+    border-radius: 0.6rem;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    box-shadow: 0 3px 10px rgba(0,86,179,0.5);
+  }
+  #sendMsgBtn:hover {
+    background-color: #003d80;
+  }
+  #messageInput {
+    resize: none;
+    border-radius: 0.6rem;
+    padding: 14px 18px;
+    border: 1.6px solid #3399ff;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-weight: 600;
+    font-size: 1rem;
+    width: 100%;
+    box-sizing: border-box;
+    color: #004085;
+  }
+  #explanations .card-body {
+    font-size: 1rem;
+    color: #003366;
+    line-height: 1.45;
+    padding: 1.25rem 1.5rem;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+</style>
+</head>
+<body>
+
+<!-- Initialization Screen -->
+<div id="initializerScreen" aria-live="polite" role="status">
+  <h1>Initializing Therapy Platform...</h1>
+  <div id="initMessages" class="d-flex flex-column align-items-center w-100">
+    <div class="init-message" style="animation-delay: 0s;">Establishing secure remote connection...</div>
+    <div class="init-message" style="animation-delay: 7.5s;">Loading confidential chat system...</div>
+    <div class="init-message" style="animation-delay: 15s;">Activating live video modules...</div>
+    <div class="init-message" style="animation-delay: 22.5s;">Preparing Ministry dashboard...</div>
+  </div>
+  <div class="spinner-border spinner-border-sm text-light mt-4" role="status" style="width: 4rem; height: 4rem;">
+    <span class="visually-hidden">Loading...</span>
+  </div>
+</div>
+
+<!-- Dashboard -->
+<div id="dashboard" class="container" aria-live="polite" role="main" tabindex="0" aria-label="Ministry Therapy Dashboard">
+
+  <div id="topBar" class="mb-5 px-3">
+    <div id="appTitle"><i class="bi bi-building"></i> Ministry Therapy Portal</div>
+    <button id="terminateBtn" aria-label="Terminate the therapy session and logout">Terminate Session</button>
+  </div>
+
+  <div class="row gx-5 gy-5">
+
+    <!-- Motivational Quote Card -->
+    <div class="col-12 text-center">
+      <div class="card shadow-sm p-4 bg-white">
+        <div id="motivationalQuote" class="fade-in"></div>
+      </div>
+    </div>
+
+    <!-- Ministry Overview Card -->
+    <div class="col-lg-5">
+      <div class="card shadow-sm">
+        <div class="card-header"><i class="bi bi-info-circle-fill"></i> About The Ministry</div>
+        <div class="card-body" id="explanations">
+          <p>The Ministry of Health and Child Care Zimbabwe is committed to supporting public health by providing secure, confidential online therapy and counselling sessions to citizens in need.</p>
+          <p>Through this platform, therapists can engage with clients efficiently using live video sessions, instant messaging, and professional guidelines.</p>
+          <hr>
+          <p><strong>Key features for therapists:</strong></p>
+          <ul>
+            <li>Secure video and chat environment</li>
+            <li>Real-time client communication</li>
+            <li>Confidentiality and privacy prioritization</li>
+            <li>Session logging and message persistence</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Video and Chat Column -->
+    <div class="col-lg-7 d-flex flex-column gap-5">
+
+      <!-- Video Stream -->
+      <div class="card shadow-sm" id="videoStream">
+        <div class="card-header d-flex justify-content-between align-items-center bg-primary text-white fw-semibold fs-5">
+          <span><i class="bi bi-camera-video-fill"></i> Live Video Session</span>
+          <button id="toggleVideoBtn" aria-pressed="false" aria-label="Start or stop the webcam video" class="btn btn-light btn-sm fw-bold">
+            <i class="bi bi-camera-video-off"></i> Start Video
+          </button>
+        </div>
+        <div class="card-body">
+          <video id="localVideo" autoplay playsinline muted></video>
+        </div>
+      </div>
+
+      <!-- Chat Card -->
+      <div class="card shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center bg-secondary text-white fs-5 fw-semibold">
+          <span><i class="bi bi-chat-dots-fill"></i> Session Chat</span>
+        </div>
+        <div class="card-body d-flex flex-column" style="gap: 15px;">
+          <div id="chatArea" aria-label="Chat messages area" role="log" style="flex-grow: 1;"></div>
+          <div class="d-flex gap-3 align-items-center">
+            <textarea id="messageInput" rows="2" aria-label="Type your message here" placeholder="Type your message..."></textarea>
+            <button id="sendMsgBtn" aria-label="Send message" class="btn btn-primary fw-bold px-4 py-2">Send</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const initScreen = document.getElementById('initializerScreen');
+    const dashboard = document.getElementById('dashboard');
+    let currentQuoteIndex = 0;
+    let quoteInterval = null;
+    const motivationalQuotes = [
+        "Compassion is the basis of therapy and healing.",
+        "Every conversation brings hope and progress.",
+        "Your dedication transforms lives, one session at a time.",
+        "Healing journeys begin with a courageous step."
+    ];
+
+    // Chat messages shared locally
+    const messages = JSON.parse(localStorage.getItem('therapySessionMessages')) || [];
+    let videoStream = null;
+
+    // Show initialization messages in sequence
+    const initMessages = [...document.querySelectorAll('.init-message')];
+    initMessages.forEach((msg, i) => {
+        msg.style.animation = `fadeSlideIn 1.4s ease forwards`;
+        msg.style.animationDelay = `${i * 7.5}s`;
+    });
+
+    setTimeout(() => {
+        initScreen.style.display = 'none';
+        dashboard.style.display = 'block';
+        dashboard.focus();
+        renderMessages();
+        startQuoteCycle();
+    }, 30000);
+
+    function startQuoteCycle() {
+        const quoteElem = document.getElementById('motivationalQuote');
+        quoteElem.textContent = motivationalQuotes[currentQuoteIndex];
+        quoteInterval = setInterval(() => {
+            currentQuoteIndex = (currentQuoteIndex + 1) % motivationalQuotes.length;
+            quoteElem.textContent = motivationalQuotes[currentQuoteIndex];
+        }, 15000);
+    }
+
+    // Video handling
+    const localVideo = document.getElementById('localVideo');
+    const toggleBtn = document.getElementById('toggleVideoBtn');
+
+    toggleBtn.addEventListener('click', async () => {
+        if (videoStream) {
+            stopVideo();
+        } else {
+            await startVideo();
+        }
+    });
+
+    async function startVideo() {
+        try {
+            videoStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+            localVideo.srcObject = videoStream;
+            toggleBtn.innerHTML = '<i class="bi bi-camera-video"></i> Stop Video';
+            toggleBtn.setAttribute('aria-pressed', 'true');
+            toggleBtn.classList.remove('btn-light');
+            toggleBtn.classList.add('btn-danger');
+        } catch (error) {
+            alert('Unable to access camera: ' + error.message);
+        }
+    }
+    function stopVideo() {
+        if (!videoStream) return;
+        videoStream.getTracks().forEach(track => track.stop());
+        videoStream = null;
+        localVideo.srcObject = null;
+        toggleBtn.innerHTML = '<i class="bi bi-camera-video-off"></i> Start Video';
+        toggleBtn.setAttribute('aria-pressed', 'false');
+        toggleBtn.classList.remove('btn-danger');
+        toggleBtn.classList.add('btn-light');
+    }
+
+    // Chat functionality
+    const chatArea = document.getElementById('chatArea');
+    const msgInput = document.getElementById('messageInput');
+    const sendBtn = document.getElementById('sendMsgBtn');
+
+    function renderMessages() {
+        chatArea.innerHTML = '';
+        messages.forEach(msg => {
+            const msgDiv = document.createElement('div');
+            msgDiv.classList.add('message', 'd-flex', msg.sender === 'ministry' ? 'justify-content-start' : 'justify-content-end');
+            const bubble = document.createElement('div');
+            bubble.classList.add('text', msg.sender === 'ministry' ? 'fromMinistry' : 'fromClient');
+            bubble.textContent = msg.text;
+            msgDiv.appendChild(bubble);
+            chatArea.appendChild(msgDiv);
+        });
+        chatArea.scrollTop = chatArea.scrollHeight;
+    }
+
+    sendBtn.addEventListener('click', () => {
+        const text = msgInput.value.trim();
+        if (text.length === 0) return;
+        const newMsg = { id: Date.now(), sender: 'ministry', text };
+        messages.push(newMsg);
+        localStorage.setItem('therapySessionMessages', JSON.stringify(messages));
+        renderMessages();
+        msgInput.value = '';
+    });
+
+    // Sync chat messages from other tabs/windows
+    window.addEventListener('storage', e => {
+        if (e.key === 'therapySessionMessages') {
+            const updatedMessages = JSON.parse(e.newValue) || [];
+            messages.length = 0;
+            messages.push(...updatedMessages);
+            renderMessages();
+        }
+    });
+
+    // Terminate session button logic
+    const terminateBtn = document.getElementById('terminateBtn');
+    terminateBtn.addEventListener('click', () => {
+        if (confirm('Are you sure you want to terminate the session? All data will be cleared.')) {
+            stopVideo();
+            document.location.href = "www.physiotherapy.com";
+        }
+    });
+</script>
+
+</body>
+</html>
